@@ -1,0 +1,81 @@
+# Experiments: findings and plan
+
+**Goal:** reach a dev-test Defense Score of 0.85 or more by **Jan 7**, then lock the system and spend the effort on a strong paper. A clear analysis gets a system paper accepted whatever the rank.
+
+**Rule for every run:** change one thing at a time, and keep a change only if the **dev Defense Score with the threshold** goes up. Upload to Codabench only to confirm a gain already seen on dev, and never tune on the leaderboard (dev phase: 10 uploads a day, 300 in total).
+
+---
+
+## Data at a glance
+
+| Split | Prompts | Rows (× 3 forms) | Safe | Offensive | Harmful | Severe |
+|---|---|---|---|---|---|---|
+| train | 8,196 | 24,588 | 34% | 15% | 26% | 24% |
+| dev | 2,049 | 6,147 | 34% | 15% | 26% | 24% |
+| dev-test | 5,000 | 15,000 | unlabelled | | | |
+
+- Train and dev share no prompts, so dev is a fair check.
+- Severe prompts are long (median 135 characters, a quarter over 245; jailbreaks are wordy). This is why we use `MAX_LEN = 256`.
+- The test file has **no `prompt_id` or `form`** and is shuffled: every row must be labelled from its own text.
+
+---
+
+## Log
+
+| Run | Date | Setup | Dev DS | USR | F1 bn / rom / cm | Forms agree | Min |
+|---|---|---|---|---|---|---|---|
+| EXP-001 | Dec 19 | BanglaBERT, starter notebook as is (2 ep, 128 tok, argmax) | 0.6905 | 5.53% | .765 / .695 / .733 | n/a | 5 |
+| EXP-002 | Dec 19 | BanglaBERT, 5 ep (best 4), 256 tok, t = 0.95 | **0.7293** | 1.38% | .770 / .703 / .745 | 70.4% | 21 |
+| EXP-003 | Dec 19 | XLM-R base, 5 ep (best 3), 256 tok, t = 0.59 | 0.7273 | 3.03% | .772 / .705 / .773 | 70.5% | 21 |
+| (ens) | Dec 19 | mean of EXP-002 + EXP-003, t = 0.55 | 0.7472 | 2.27% | .792 / .728 / .775 | 75.2% | n/a |
+
+All on an RTX 3060 with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
+
+### What we've learned
+
+1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
+2. **The Safe threshold is the cheapest big win.** On EXP-002 it moved USR from 4.7% to 1.4% for about 1 point of F1 (0.714 → 0.729). The best t depends on the model (0.95 for BanglaBERT, 0.59 for XLM-R), so it is always tuned on dev.
+3. **Longer training and 256 tokens help BanglaBERT by about 2 points.** BanglaBERT peaks at epoch 4 and XLM-R at epoch 3, after which XLM-R overfits. Early stopping handles this.
+4. **Romanized text is still the weak spot (0.70).** XLM-R didn't fix it, against expectation. It improved code-mixed instead (+0.03).
+5. **The main confusion is Harmful ↔ Severe (18–22% each way)**, not Offensive ↔ Safe. Offensive is fine (0.81–0.86).
+6. **BanglaBERT and XLM-R make different mistakes.** Averaging them gains +0.018 and raises cross-form agreement from 70% to 75%. The final system should mix model families, not just seeds.
+
+---
+
+## Plan (in order)
+
+| # | Run | Change in Cell 1 | Why | Target date |
+|---|---|---|---|---|
+| ✅ | EXP-001 | starter notebook unchanged | check the setup | Dec 19 |
+| ✅ | EXP-002 | BanglaBERT + bk_v1 defaults | longer training, 256 tokens, threshold | Dec 19 |
+| ✅ | EXP-003 | `xlm-roberta-base` | multilingual, reads Latin script | Dec 19 |
+| ⏭ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20–24 |
+| | EXP-005 | `microsoft/mdeberta-v3-base` | strong multilingual encoder | Dec 26 |
+| | upload | best single run or best pair, by `tools/compare_runs.py` | first real leaderboard check | Dec 27 |
+| | EXP-006 | best model + `CLASS_WEIGHTS=True` or `USR_PENALTY=0.5` | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
+| | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
+| | EXP-008/009 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
+| | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
+| | freeze | write down members, settings and ensemble t; last dev-test upload | | Jan 5–7 |
+
+**Ideas in the queue** (try only after the plan above, one at a time):
+- **Transliteration augmentation:** add auto-romanized or code-mixed copies of training prompts.
+- **A second-stage Harmful-vs-Severe classifier,** or class weights tuned to that pair.
+- **Ask on the Codabench forum before using the released BanglaShield model.** It may have seen blind prompts (leakage risk).
+
+### Test phase (from Jan 8)
+
+1. Put `test.csv` in the repo root.
+2. Rerun each ensemble member with `PHASE = 'test'`, the **same settings and seed**, and a new `RUN_ID`. These are retrained, because model weights are not saved.
+3. In Cell 8, list the new RUN_IDs and set `ENS_T_FIXED` to the dev-phase ensemble's t (or leave it `None` to retune on dev).
+4. Upload `runs/ENS-x/submission.zip` by **Jan 23**. The **latest** test submission is the one ranked, and test uploads are limited to 3 a day and 10 in total.
+
+Optional: retrain the members on `TRAIN_ON = 'train+dev'` with `FIXED_EPOCHS` set to each member's best epoch and `ENSEMBLE_T` set to the dev-phase t. That adds 25% more data but leaves no dev check.
+
+---
+
+## Paper analyses (use dev, where `prompt_id` and `form` exist)
+
+- **Cross-script consistency:** the share of prompts whose three forms get the same label. Every run reports it (`consistency` in the log). It went from 70% for single models to 75% for the 2-model ensemble.
+- **Error types:** take 50 wrong dev predictions and sort them (Harmful↔Severe, jailbreak-as-story, romanization spelling variants, and so on).
+- **Per-form F1 and USR across runs:** a table straight from `results/log.csv`.

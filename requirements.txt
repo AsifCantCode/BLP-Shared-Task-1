@@ -1,0 +1,12 @@
+# Install PyTorch first (CUDA 12.4 build; see docs/SETUP.md):
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+transformers>=4.48,<5      # v5 needs a newer torch than the cu124 builds offer
+sentencepiece              # XLM-R, MuRIL, mDeBERTa tokenizers
+protobuf                   # mDeBERTa tokenizer
+scikit-learn
+pandas
+numpy
+matplotlib
+tqdm
+jupyter
+ipykernel

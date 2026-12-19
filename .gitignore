@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------------------
+# DATA MUST NEVER BE COMMITTED. The BanglaKnight data is for research use only
+# and the blind sets must not be redistributed (task terms). Get it from
+# https://banglaknight.github.io/data/ and put the CSVs in the repo root.
+# ---------------------------------------------------------------------------
+*.csv
+*.jsonl
+*.zip
+*.npy
+Blind Sets/
+Train & Dev Sets/
+data/
+
+# ...except the experiment summary, which holds scores only (no text, no labels)
+!results/log.csv
+
+# Organisers' starter notebook and link: get them from the task site, don't redistribute
+BanglaKnight_starter.ipynb
+ipynb/
+Colab link.txt
+
+# Experiment outputs (probabilities, submissions, per-run logs)
+runs/*
+!runs/.gitkeep
+
+# Local setup log
+setup_log.txt
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Model caches
+.cache/
+wandb/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
