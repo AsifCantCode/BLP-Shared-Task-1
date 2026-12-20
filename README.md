@@ -34,6 +34,17 @@ For reference, the dev-test leaderboard on Dec 19, 2026 had a median of about 0.
 3. Double-click **`setup_env.bat`**. It creates the `banglaknight` env (Python 3.11, PyTorch 2.6.0 + CUDA 12.4), installs `requirements.txt`, registers the Jupyter kernel and checks the GPU. It takes 10–30 minutes, and the output goes to `setup_log.txt`.
 4. Double-click **`start_jupyter.bat`**, open `bk_v1.ipynb` and pick the kernel **Python (banglaknight)**.
 
+**Google Colab (no local GPU needed):**
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AsifCantCode/BLP-Shared-Task-1/blob/main/bk_v1_colab.ipynb)
+
+1. Click the badge. Because the repo is private, Colab asks once to let it see your GitHub (in the GitHub tab, tick *Include private repos*).
+2. *Runtime → Change runtime type → T4 GPU*.
+3. In Google Drive, make `MyDrive/BanglaKnight/` and upload `train.csv`, `dev.csv` and `devtest.csv` there. Runs are saved to `MyDrive/BanglaKnight/runs/`.
+4. Set Cell 1 and choose *Runtime → Run all*. Cell 0 mounts Drive and checks for the files and the GPU.
+
+`bk_v1_colab.ipynb` runs the same experiment code as `bk_v1.ipynb`. The differences are Drive paths, automatic float16 on T4s (with an fp32 switch if a model gives `nan` losses), the best epoch saved to Drive as soon as it's found (so a disconnect loses little), and a `HARDWARE` field in the log. On the free T4, a base model takes very roughly 25–40 minutes per run. Long `large` runs can hit Colab's session limits, so run those on a local GPU if you can.
+
 **Linux / WSL / a server:** `bash scripts/setup_env.sh`, then `conda activate banglaknight && jupyter notebook`.
 
 Manual steps and troubleshooting: [`docs/SETUP.md`](docs/SETUP.md).
@@ -97,7 +108,8 @@ python tools/compare_runs.py EXP-002 EXP-003
 ## Repo layout
 
 ```
-bk_v1.ipynb              main experiment notebook
+bk_v1.ipynb              main experiment notebook (local GPU)
+bk_v1_colab.ipynb        same, for Google Colab (Drive-backed)
 setup_env.bat            Windows one-click environment setup
 start_jupyter.bat        Windows one-click Jupyter launcher
 scripts/setup_env.sh     Linux / WSL setup

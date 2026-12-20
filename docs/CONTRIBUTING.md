@@ -21,7 +21,7 @@ Every run needs a unique `RUN_ID`. Without it, two people's `runs/EXP-005` folde
 
 ## Running and logging an experiment
 
-1. `git pull` so you have the latest `bk_v1.ipynb`.
+1. `git pull` so you have the latest `bk_v1.ipynb` (or open `bk_v1_colab.ipynb` from GitHub in Colab, which always opens the latest version).
 2. Edit **Cell 1 only**: `RUN_ID`, the setting you're changing, and `NOTES` (one line saying what changed vs the run you compare against).
 3. *Kernel → Restart & Run All.* Restart between runs so GPU memory is freed.
 4. Look at the Cell 6 table. The **threshold** row is the score that counts.
@@ -34,6 +34,7 @@ Every run needs a unique `RUN_ID`. Without it, two people's `runs/EXP-005` folde
 
 ## Changing code
 
+- Keep the two notebooks in step: a change to the experiment code goes into both `bk_v1.ipynb` and `bk_v1_colab.ipynb`.
 - Changes to `bk_v1.ipynb` beyond Cell 1 go on a branch with a pull request, so the official metric (Cell 3) is never changed by accident.
 - **Clear all outputs before committing the notebook** (*Edit → Clear Outputs of All Cells*, then save). Outputs can contain data rows and make diffs unreadable.
 - Restore Cell 1 to `RUN_ID = 'CHANGE-ME'` before committing.
