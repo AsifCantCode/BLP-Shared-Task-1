@@ -3,3 +3,4 @@ EXP-001,2026-12-19,csebuetnlp/banglabert,"Organisers starter notebook, unchanged
 EXP-002,2026-12-19,csebuetnlp/banglabert,"5 epochs, MAX_LEN 256, Safe threshold",42,dev-test,train,4,256,2e-05,32,1,False,0.0,0.95,0.7139,0.0471,0.7293,0.7395,0.0138,0.7702,0.7033,0.7451,0.7038,21.4,RTX 3060
 EXP-003,2026-12-19,xlm-roberta-base,Swap model: XLM-R base (reads Latin script),42,dev-test,train,3,256,2e-05,32,1,False,0.0,0.59,0.7188,0.0454,0.7273,0.7501,0.0303,0.7724,0.7053,0.7726,0.7047,20.6,RTX 3060
 EXP-004,2026-12-20,google/muril-base-cased,Swap model: MuRIL (trained on transliterated text),42,dev-test,train,5,256,2e-05,32,1,False,0.0,0.96,0.7186,0.0466,0.7309,0.746,0.0202,0.7693,0.7124,0.7563,0.7452,21.5,Colab T4
+EXP-005,2026-12-20,microsoft/mdeberta-v3-base,"Swap model: mDeBERTa v3 base (batch 16x2, float32 on T4)",42,dev-test,train,5,256,2e-05,16,2,False,0.0,0.9,0.7045,0.0476,0.7189,0.7343,0.021,0.7586,0.6972,0.7472,0.6886,94.1,Colab T4

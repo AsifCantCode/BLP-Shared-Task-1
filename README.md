@@ -19,7 +19,9 @@ Code for our submission to **BanglaKnight**, Shared Task 1 at the [BLP 2027 work
 | EXP-003 | XLM-R base | Model swap (best epoch 3), t = 0.59 | 0.7273 | 0.7501 | 3.03% | 0.772 / 0.705 / **0.773** |
 | EXP-004 | MuRIL | Model swap (best epoch 5 of 5), t = 0.96, Colab T4 | **0.7309** | 0.7460 | 2.02% | 0.769 / **0.712** / 0.756 |
 | *002 + 003* | *average of 2* | *probabilities averaged, t = 0.55* | *0.7472* | *0.7646* | *2.27%* | *0.792 / 0.728 / 0.775* |
-| *002 + 003 + 004* | *average of 3* | *probabilities averaged, t = 0.60* | ***0.7588*** | *0.7731* | *1.85%* | *0.802 / 0.732 / 0.786* |
+| EXP-005 | mDeBERTa v3 | Model swap, batch 16×2, float32 on T4 (best epoch 5 of 5), t = 0.90 | 0.7189 | 0.7343 | 2.10% | 0.759 / 0.697 / 0.747 |
+| *002 + 003 + 004* | *average of 3* | *probabilities averaged, t = 0.60* | *0.7588* | *0.7731* | *1.85%* | *0.802 / 0.732 / 0.786* |
+| *002 + 003 + 004 + 005* | *average of 4* | *probabilities averaged, t = 0.48* | ***0.7646*** | *0.7860* | *2.71%* | *0.813 / 0.748 / 0.797* |
 
 All numbers are on dev with a threshold tuned on dev (slightly optimistic; compare runs with each other, not with the leaderboard). The full log is [`results/log.csv`](results/log.csv), and the findings and the plan are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 

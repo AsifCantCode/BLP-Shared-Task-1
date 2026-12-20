@@ -29,7 +29,9 @@
 | EXP-003 | Dec 19 | XLM-R base, 5 ep (best 3), 256 tok, t = 0.59 | 0.7273 | 3.03% | .772 / .705 / .773 | 70.5% | 21 |
 | EXP-004 | Dec 20 | MuRIL base, 5 ep (best 5), 256 tok, t = 0.96, Colab T4 | **0.7309** | 2.02% | .769 / .712 / .756 | 74.5% | 22 |
 | (ens) | Dec 19 | mean of EXP-002 + EXP-003, t = 0.55 | 0.7472 | 2.27% | .792 / .728 / .775 | 75.2% | n/a |
-| (ens) | Dec 20 | mean of EXP-002 + 003 + 004, t = 0.60 | **0.7588** | 1.85% | .802 / .732 / .786 | 77.4% | n/a |
+| EXP-005 | Dec 20 | mDeBERTa v3 base, batch 16×2, float32 (T4), 5 ep (best 5), t = 0.90 | 0.7189 | 2.10% | .759 / .697 / .747 | 68.9% | 94 |
+| (ens) | Dec 20 | mean of EXP-002 + 003 + 004, t = 0.60 | 0.7588 | 1.85% | .802 / .732 / .786 | 77.4% | n/a |
+| (ens) | Dec 20 | mean of EXP-002 + 003 + 004 + 005, t = 0.48 | **0.7646** | 2.71% | .813 / .748 / .797 | 78.6% | n/a |
 
 EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
@@ -43,6 +45,7 @@ EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (tran
 6. **BanglaBERT and XLM-R make different mistakes.** Averaging them gains +0.018 and raises cross-form agreement from 70% to 75%. The final system should mix model families, not just seeds.
 7. **MuRIL is the best single base model, but only just (0.731).** It has the best romanized F1 (0.712) and form agreement (74.5%), but the gain on romanized is much smaller than hoped. It was still improving at epoch 5.
 8. **The three base models are complementary.** Averaging all three gives **0.759** (+0.028 over the best single model), with gains on every form. **Base models seem to plateau around 0.73 alone, and the leaderboard median is about 0.80**, so the next big step is likely a `large` model, not more base-model swaps.
+9. **mDeBERTa is the weakest model alone (0.719) but adds the most to an ensemble.** All four base models averaged give **0.765**, with romanized F1 up to 0.748 and forms agreeing on 79%. Every base model still adds something, but each addition gives less (+0.018, +0.012, +0.006). mDeBERTa needs float32 on a T4 (94 min). The first EXP-005 attempt silently saved EXP-004's results after a tokenizer error; the notebook now refuses to save unless training finished.
 
 ---
 
@@ -54,8 +57,8 @@ EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (tran
 | ✅ | EXP-002 | BanglaBERT + bk_v1 defaults | longer training, 256 tokens, threshold | Dec 19 |
 | ✅ | EXP-003 | `xlm-roberta-base` | multilingual, reads Latin script | Dec 19 |
 | ✅ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20 |
-| ⏭ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, so expect about 2× longer) | strong multilingual encoder | Dec 26 |
-| | upload | best single run or best pair, by `tools/compare_runs.py` | first real leaderboard check | Dec 27 |
+| ✅ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, about 2× longer) | strong multilingual encoder | Dec 26 |
+| ⏭ | upload | 4-model ensemble (002+003+004+005) via Cell 8 | first real leaderboard check | Dec 21 |
 | | EXP-006 | best model + `CLASS_WEIGHTS=True` or `USR_PENALTY=0.5` | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-008/009 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
