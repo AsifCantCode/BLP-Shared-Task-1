@@ -31,7 +31,9 @@
 | (ens) | Dec 19 | mean of EXP-002 + EXP-003, t = 0.55 | 0.7472 | 2.27% | .792 / .728 / .775 | 75.2% | n/a |
 | EXP-005 | Dec 20 | mDeBERTa v3 base, batch 16×2, float32 (T4), 5 ep (best 5), t = 0.90 | 0.7189 | 2.10% | .759 / .697 / .747 | 68.9% | 94 |
 | (ens) | Dec 20 | mean of EXP-002 + 003 + 004, t = 0.60 | 0.7588 | 1.85% | .802 / .732 / .786 | 77.4% | n/a |
-| (ens) | Dec 20 | mean of EXP-002 + 003 + 004 + 005, t = 0.48 | **0.7646** | 2.71% | .813 / .748 / .797 | 78.6% | n/a |
+| (ens) | Dec 20 | mean of EXP-002 + 003 + 004 + 005, t = 0.48 | 0.7646 | 2.71% | .813 / .748 / .797 | 78.6% | n/a |
+| EXP-006 | Dec 20 | MuRIL base, **paper recipe** (LR 3e-5, 10 ep, stopped at 7, best 4), t = 0.68 | 0.7283 | 1.85% | .762 / .717 / .747 | 74.4% | 24 |
+| (ens) | Dec 20 | mean of EXP-002 + 003 + 005 + 006, t = 0.46 | **0.7686** | 2.22% | .807 / .758 / .793 | 80.1% | n/a |
 
 EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
@@ -53,7 +55,7 @@ For comparison on Dec 20: median team 0.80 (F1 0.83, USR 2.3%), 10th place 0.876
 
 The public BanglaShield corpus (10,245 prompts: 3,490 / 1,569 / 2,693 / 2,493 by label) is exactly our train + dev, and the paper's 2,049-prompt test split has the same label counts as our dev set (698 / 314 / 538 / 499). So:
 - **Training on "public BanglaShield" adds nothing new:** we already have all of it. The BanglaShield model weights are not released yet.
-- **The paper's MuRIL-base classifier scores 87.8 / 88.3 / 84.4 macro-F1 (Bangla / code-mixed / romanized) on our dev set.** Our MuRIL run (EXP-004) scores about 77 / 76 / 71 on the same data. That ~10-point gap comes from the recipe: the paper trained for **10 epochs at LR 3e-5** (AdamW, all three forms of the training items), while EXP-004 used 5 epochs at 2e-5 and was still improving. → **EXP-006 reproduces the paper's recipe.**
+- **The paper's MuRIL-base classifier scores 87.8 / 88.3 / 84.4 macro-F1 (Bangla / code-mixed / romanized) on our dev set.** Our MuRIL run (EXP-004) scores about 77 / 76 / 71 on the same data. That ~10-point gap comes from the recipe: the paper trained for **10 epochs at LR 3e-5** (AdamW, all three forms of the training items), while EXP-004 used 5 epochs at 2e-5 and was still improving. → **EXP-006 tried the paper's recipe and did not close the gap** (0.728; dev score flat at 0.72–0.73 from epoch 2 on). So the gap isn't epochs or LR. Still unexplained: the paper may compute its scores differently, or use a setup it doesn't fully describe.
 - **The six source datasets are allowed** (organisers, forum, Dec 20): LinguaSafe, XSafety, BanglaSafe, IndicSafe, MultiJail and BanglaEcomReviewCorpus (only its negative reviews, turned into Safe prompts). The hidden blind prompts are an unreleased subset of BanglaShield, so they were most likely drawn from the same sources. The paper's fixed source-category → label rules (Table 9) are summarised below, for building extra training data.
 
 | Source | → label | Notes |
@@ -91,7 +93,7 @@ Romanized forms in the corpus were made with `bodhan-ai/indic-translate` (script
 | ✅ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20 |
 | ✅ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, about 2× longer) | strong multilingual encoder | Dec 26 |
 | ✅ | upload | ENS-1: 4-model ensemble (002+003+004+005) | first real leaderboard check: 0.7034 | Dec 20 |
-| ⏭ | EXP-006 | **paper recipe: MuRIL base, `LR=3e-5`, `EPOCHS=10`** (then class weights / USR penalty as EXP-006b) | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
+| ✅ | EXP-006 | paper recipe: MuRIL base, `LR=3e-5`, `EPOCHS=10`: 0.728, no gain | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-008/009 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
