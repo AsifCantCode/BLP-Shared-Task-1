@@ -35,6 +35,20 @@
 
 EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
+### Leaderboard (dev-test)
+
+| Date | Submission | Dev DS | **Dev-test DS** | Avg F1 | USR | Rank |
+|---|---|---|---|---|---|---|
+| Dec 20 | ENS-1 = mean of EXP-002 + 003 + 004 + 005, t = 0.48 | 0.7646 | **0.7034** | 0.7293 | 3.56% | 119 / 162 |
+
+For comparison on Dec 20: median team 0.80 (F1 0.83, USR 2.3%), 10th place 0.876, 1st place 0.943 (F1 0.952, USR 0.98%).
+
+**What the gap means:**
+- **Dev overestimates dev-test by about 0.06, and almost all of that is F1** (0.786 → 0.729). USR rose only 0.9 points, so the Safe threshold isn't the main problem.
+- **Dev-test has a different label mix.** All four models independently predict about 19% Safe and 25% Offensive on dev-test, against about 30% and 16% on dev, in every written form. They are also less confident there (10% of rows with top probability under 0.5, against 8% on dev).
+- **The `prompt_id` grouping trick explains little.** Averaging the 3 forms of each prompt adds only +0.026 on dev, so other teams' lead is mostly better models, not that trick.
+- **Our ranking of models on dev can still guide choices**, but absolute dev scores must be read as about 0.06 too high.
+
 ### What we've learned
 
 1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
@@ -58,7 +72,7 @@ EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (tran
 | ✅ | EXP-003 | `xlm-roberta-base` | multilingual, reads Latin script | Dec 19 |
 | ✅ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20 |
 | ✅ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, about 2× longer) | strong multilingual encoder | Dec 26 |
-| ⏭ | upload | 4-model ensemble (002+003+004+005) via Cell 8 | first real leaderboard check | Dec 21 |
+| ✅ | upload | ENS-1: 4-model ensemble (002+003+004+005) | first real leaderboard check: 0.7034 | Dec 20 |
 | | EXP-006 | best model + `CLASS_WEIGHTS=True` or `USR_PENALTY=0.5` | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-008/009 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |

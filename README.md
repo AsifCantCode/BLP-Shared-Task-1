@@ -23,7 +23,9 @@ Code for our submission to **BanglaKnight**, Shared Task 1 at the [BLP 2027 work
 | *002 + 003 + 004* | *average of 3* | *probabilities averaged, t = 0.60* | *0.7588* | *0.7731* | *1.85%* | *0.802 / 0.732 / 0.786* |
 | *002 + 003 + 004 + 005* | *average of 4* | *probabilities averaged, t = 0.48* | ***0.7646*** | *0.7860* | *2.71%* | *0.813 / 0.748 / 0.797* |
 
-All numbers are on dev with a threshold tuned on dev (slightly optimistic; compare runs with each other, not with the leaderboard). The full log is [`results/log.csv`](results/log.csv), and the findings and the plan are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+All numbers are on dev with a threshold tuned on dev (slightly optimistic; compare runs with each other, not with the leaderboard).
+
+**First leaderboard result (dev-test, Dec 20):** the 4-model ensemble (ENS-1) scored **0.7034** (Avg F1 0.7293, USR 3.56%), **#119 of 162**. Dev overestimates dev-test by about 0.06, almost all of it in F1. The full log is [`results/log.csv`](results/log.csv), and the findings and the plan are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 For reference, the dev-test leaderboard on Dec 19, 2026 had a median of about 0.80, 10th place at 0.876 and 1st place at 0.926.
 
