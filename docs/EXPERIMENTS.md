@@ -31,7 +31,7 @@
 | (ens) | Dec 19 | mean of EXP-002 + EXP-003, t = 0.55 | 0.7472 | 2.27% | .792 / .728 / .775 | 75.2% | n/a |
 | (ens) | Dec 20 | mean of EXP-002 + 003 + 004, t = 0.60 | **0.7588** | 1.85% | .802 / .732 / .786 | 77.4% | n/a |
 
-EXP-001 to 003 on an RTX 3060, EXP-004 on a Colab T4, all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
+EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
 ### What we've learned
 
