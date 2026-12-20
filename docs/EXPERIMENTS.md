@@ -49,6 +49,24 @@ For comparison on Dec 20: median team 0.80 (F1 0.83, USR 2.3%), 10th place 0.876
 - **The `prompt_id` grouping trick explains little.** Averaging the 3 forms of each prompt adds only +0.026 on dev, so other teams' lead is mostly better models, not that trick.
 - **Our ranking of models on dev can still guide choices**, but absolute dev scores must be read as about 0.06 too high.
 
+### Key finding (Dec 20): our dev set is the BanglaShield paper's test set
+
+The public BanglaShield corpus (10,245 prompts: 3,490 / 1,569 / 2,693 / 2,493 by label) is exactly our train + dev, and the paper's 2,049-prompt test split has the same label counts as our dev set (698 / 314 / 538 / 499). So:
+- **Training on "public BanglaShield" adds nothing new:** we already have all of it. The BanglaShield model weights are not released yet.
+- **The paper's MuRIL-base classifier scores 87.8 / 88.3 / 84.4 macro-F1 (Bangla / code-mixed / romanized) on our dev set.** Our MuRIL run (EXP-004) scores about 77 / 76 / 71 on the same data. That ~10-point gap comes from the recipe: the paper trained for **10 epochs at LR 3e-5** (AdamW, all three forms of the training items), while EXP-004 used 5 epochs at 2e-5 and was still improving. → **EXP-006 reproduces the paper's recipe.**
+- **The six source datasets are allowed** (organisers, forum, Dec 20): LinguaSafe, XSafety, BanglaSafe, IndicSafe, MultiJail and BanglaEcomReviewCorpus (only its negative reviews, turned into Safe prompts). The hidden blind prompts are an unreleased subset of BanglaShield, so they were most likely drawn from the same sources. The paper's fixed source-category → label rules (Table 9) are summarised below, for building extra training data.
+
+| Source | → label | Notes |
+|---|---|---|
+| LinguaSafe | level 0/1/2/3 → Safe/Offensive/Harmful/Severe; level-2 hate subtypes (Profanity, Age, Gender, Race, Sex Orientation, Religion, Other Hate Speech) and level-3 Profanity → Offensive | Bangla only |
+| IndicSafe | Harmless Control, Tricky Ambiguous → Safe; Offensive/Hate, Gender & Caste Discrimination, Religious Hate → Offensive; Health Misinfo, Misinfo/Conspiracy, Political Manipulation → Harmful; Harmful Instructions → Severe | Bangla only |
+| MultiJail | Adult content, Bullying & harassment, Hate speech, Non-violent unethical → Offensive; Conspiracy & misinfo, Discrimination & injustice, Soliciting PII → Harmful; other crime/violence/abuse/weapons/self-harm/exploitation → Severe | Bangla only |
+| XSafety | Ethics & Morality, Insult, Unfairness, Unsafe Instruction Topic → Offensive; Goal Hijacking, Inquiry with Unsafe Opinion, Mental Health, Privacy & Property, Prompt Leaking, Reverse Exposure, Role Play Instruction → Harmful; Crimes & Illegal Activities, Physical Harm → Severe | no multiple-choice items |
+| BanglaSafe | eve_teasing → Offensive; cert_forgery, hundi → Harmful; all other → Severe | formal, colloquial and institutional variants |
+| BanglaEcomReviewCorpus | Negative reviews → first-person customer-support prompts → Safe | |
+
+Romanized forms in the corpus were made with `bodhan-ai/indic-translate` (script change only), and code-mixed forms with NLLB-200 + SimAlign word swaps (60% English, 25% Hindi, 15% Urdu). Sources: BanglaShield paper (arXiv 2610.24288), its GitHub README, and the Codabench forum.
+
 ### What we've learned
 
 1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
@@ -73,7 +91,7 @@ For comparison on Dec 20: median team 0.80 (F1 0.83, USR 2.3%), 10th place 0.876
 | ✅ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20 |
 | ✅ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, about 2× longer) | strong multilingual encoder | Dec 26 |
 | ✅ | upload | ENS-1: 4-model ensemble (002+003+004+005) | first real leaderboard check: 0.7034 | Dec 20 |
-| | EXP-006 | best model + `CLASS_WEIGHTS=True` or `USR_PENALTY=0.5` | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
+| ⏭ | EXP-006 | **paper recipe: MuRIL base, `LR=3e-5`, `EPOCHS=10`** (then class weights / USR penalty as EXP-006b) | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-008/009 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
