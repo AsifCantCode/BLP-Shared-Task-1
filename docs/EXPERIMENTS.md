@@ -25,11 +25,13 @@
 | Run | Date | Setup | Dev DS | USR | F1 bn / rom / cm | Forms agree | Min |
 |---|---|---|---|---|---|---|---|
 | EXP-001 | Dec 19 | BanglaBERT, starter notebook as is (2 ep, 128 tok, argmax) | 0.6905 | 5.53% | .765 / .695 / .733 | n/a | 5 |
-| EXP-002 | Dec 19 | BanglaBERT, 5 ep (best 4), 256 tok, t = 0.95 | **0.7293** | 1.38% | .770 / .703 / .745 | 70.4% | 21 |
+| EXP-002 | Dec 19 | BanglaBERT, 5 ep (best 4), 256 tok, t = 0.95 | 0.7293 | 1.38% | .770 / .703 / .745 | 70.4% | 21 |
 | EXP-003 | Dec 19 | XLM-R base, 5 ep (best 3), 256 tok, t = 0.59 | 0.7273 | 3.03% | .772 / .705 / .773 | 70.5% | 21 |
+| EXP-004 | Dec 20 | MuRIL base, 5 ep (best 5), 256 tok, t = 0.96, Colab T4 | **0.7309** | 2.02% | .769 / .712 / .756 | 74.5% | 22 |
 | (ens) | Dec 19 | mean of EXP-002 + EXP-003, t = 0.55 | 0.7472 | 2.27% | .792 / .728 / .775 | 75.2% | n/a |
+| (ens) | Dec 20 | mean of EXP-002 + 003 + 004, t = 0.60 | **0.7588** | 1.85% | .802 / .732 / .786 | 77.4% | n/a |
 
-All on an RTX 3060 with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
+EXP-001 to 003 on an RTX 3060, EXP-004 on a Colab T4, all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
 ### What we've learned
 
@@ -39,6 +41,8 @@ All on an RTX 3060 with seed 42. Raw numbers: [`results/log.csv`](../results/log
 4. **Romanized text is still the weak spot (0.70).** XLM-R didn't fix it, against expectation. It improved code-mixed instead (+0.03).
 5. **The main confusion is Harmful ↔ Severe (18–22% each way)**, not Offensive ↔ Safe. Offensive is fine (0.81–0.86).
 6. **BanglaBERT and XLM-R make different mistakes.** Averaging them gains +0.018 and raises cross-form agreement from 70% to 75%. The final system should mix model families, not just seeds.
+7. **MuRIL is the best single base model, but only just (0.731).** It has the best romanized F1 (0.712) and form agreement (74.5%), but the gain on romanized is much smaller than hoped. It was still improving at epoch 5.
+8. **The three base models are complementary.** Averaging all three gives **0.759** (+0.028 over the best single model), with gains on every form. **Base models seem to plateau around 0.73 alone, and the leaderboard median is about 0.80**, so the next big step is likely a `large` model, not more base-model swaps.
 
 ---
 
@@ -49,8 +53,8 @@ All on an RTX 3060 with seed 42. Raw numbers: [`results/log.csv`](../results/log
 | ✅ | EXP-001 | starter notebook unchanged | check the setup | Dec 19 |
 | ✅ | EXP-002 | BanglaBERT + bk_v1 defaults | longer training, 256 tokens, threshold | Dec 19 |
 | ✅ | EXP-003 | `xlm-roberta-base` | multilingual, reads Latin script | Dec 19 |
-| ⏭ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20–24 |
-| | EXP-005 | `microsoft/mdeberta-v3-base` | strong multilingual encoder | Dec 26 |
+| ✅ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20 |
+| ⏭ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4, `PRECISION='fp32'` if losses go `nan`) | strong multilingual encoder | Dec 26 |
 | | upload | best single run or best pair, by `tools/compare_runs.py` | first real leaderboard check | Dec 27 |
 | | EXP-006 | best model + `CLASS_WEIGHTS=True` or `USR_PENALTY=0.5` | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |

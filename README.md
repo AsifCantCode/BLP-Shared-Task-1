@@ -15,9 +15,11 @@ Code for our submission to **BanglaKnight**, Shared Task 1 at the [BLP 2027 work
 | Run | Model | What changed | Defense Score | Avg F1 | USR | F1 bangla / romanized / code-mixed |
 |---|---|---|---|---|---|---|
 | EXP-001 | BanglaBERT | Organisers' starter notebook, unchanged | 0.6905 | 0.7309 | 5.53% | 0.765 / 0.695 / 0.733 |
-| EXP-002 | BanglaBERT | 5 epochs (best 4), 256 tokens, Safe threshold t = 0.95 | **0.7293** | 0.7395 | **1.38%** | 0.770 / 0.703 / 0.745 |
+| EXP-002 | BanglaBERT | 5 epochs (best 4), 256 tokens, Safe threshold t = 0.95 | 0.7293 | 0.7395 | **1.38%** | 0.770 / 0.703 / 0.745 |
 | EXP-003 | XLM-R base | Model swap (best epoch 3), t = 0.59 | 0.7273 | 0.7501 | 3.03% | 0.772 / 0.705 / **0.773** |
-| *002 + 003* | *average of both* | *probabilities averaged, t = 0.55* | ***0.7472*** | *0.7646* | *2.27%* | *0.792 / 0.728 / 0.775* |
+| EXP-004 | MuRIL | Model swap (best epoch 5 of 5), t = 0.96, Colab T4 | **0.7309** | 0.7460 | 2.02% | 0.769 / **0.712** / 0.756 |
+| *002 + 003* | *average of 2* | *probabilities averaged, t = 0.55* | *0.7472* | *0.7646* | *2.27%* | *0.792 / 0.728 / 0.775* |
+| *002 + 003 + 004* | *average of 3* | *probabilities averaged, t = 0.60* | ***0.7588*** | *0.7731* | *1.85%* | *0.802 / 0.732 / 0.786* |
 
 All numbers are on dev with a threshold tuned on dev (slightly optimistic; compare runs with each other, not with the leaderboard). The full log is [`results/log.csv`](results/log.csv), and the findings and the plan are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
