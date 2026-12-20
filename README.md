@@ -45,7 +45,7 @@ For reference, the dev-test leaderboard on Dec 19, 2026 had a median of about 0.
 3. In Google Drive, make `MyDrive/BanglaKnight/` and upload `train.csv`, `dev.csv` and `devtest.csv` there. Runs are saved to `MyDrive/BanglaKnight/runs/`.
 4. Set Cell 1 and choose *Runtime → Restart session and run all*. Cell 0 mounts Drive, checks for the files and the GPU, and installs `transformers` 4.x to match the local setup (Colab's `transformers` 5 can't load mDeBERTa's tokenizer).
 
-`bk_v1_colab.ipynb` runs the same experiment code as `bk_v1.ipynb`. The differences are Drive paths, automatic float16 on T4s (with an fp32 switch if a model gives `nan` losses), the best epoch saved to Drive as soon as it's found (so a disconnect loses little), and a `HARDWARE` field in the log. On the free T4, a base model takes very roughly 25–40 minutes per run. Long `large` runs can hit Colab's session limits, so run those on a local GPU if you can.
+`bk_v1_colab.ipynb` runs the same experiment code as `bk_v1.ipynb`. The differences are Drive paths, automatic float16 on T4s (DeBERTa models switch to float32 by themselves, and any `nan` loss stops the run with a message), the best epoch saved to Drive as soon as it's found (so a disconnect loses little), and a `HARDWARE` field in the log. On the free T4, a base model takes very roughly 25–40 minutes per run. Long `large` runs can hit Colab's session limits, so run those on a local GPU if you can.
 
 **Linux / WSL / a server:** `bash scripts/setup_env.sh`, then `conda activate banglaknight && jupyter notebook`.
 

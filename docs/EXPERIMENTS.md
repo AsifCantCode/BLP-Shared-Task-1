@@ -54,7 +54,7 @@ EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (tran
 | ✅ | EXP-002 | BanglaBERT + bk_v1 defaults | longer training, 256 tokens, threshold | Dec 19 |
 | ✅ | EXP-003 | `xlm-roberta-base` | multilingual, reads Latin script | Dec 19 |
 | ✅ | EXP-004 | `google/muril-base-cased` | trained on transliterated Indic text; aimed at romanized F1 | Dec 20 |
-| ⏭ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4, `PRECISION='fp32'` if losses go `nan`) | strong multilingual encoder | Dec 26 |
+| ⏭ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, so expect about 2× longer) | strong multilingual encoder | Dec 26 |
 | | upload | best single run or best pair, by `tools/compare_runs.py` | first real leaderboard check | Dec 27 |
 | | EXP-006 | best model + `CLASS_WEIGHTS=True` or `USR_PENALTY=0.5` | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
