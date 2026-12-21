@@ -35,6 +35,8 @@
 | EXP-006 | Dec 20 | MuRIL base, **paper recipe** (LR 3e-5, 10 ep, stopped at 7, best 4), t = 0.68 | 0.7283 | 1.85% | .762 / .717 / .747 | 74.4% | 24 |
 | (ens) | Dec 20 | mean of EXP-002 + 003 + 005 + 006, t = 0.46 | **0.7686** | 2.22% | .807 / .758 / .793 | 80.1% | n/a |
 | EXP-007 | Dec 21 | MuRIL base + `EXTRA_TRAIN` (+3,191 public prompts), 5 ep (best 5), t = 0.89 | 0.7277 | 2.17% | .757 / .722 / .753 | 75.5% | 22 |
+| **EXP-008** | Dec 21 | **XLM-R large**, LR 1e-5, batch 8×4, grad ckpt, 5 ep (best 4), t = 0.85 | **0.7579** | 1.43% | .797 / .732 / .779 | 77.1% | 60 |
+| (ens) ENS-2 | Dec 21 | mean of EXP-003 + 004 + 005 + 006 + 008, t = 0.46 (no extra-data runs) | **0.7789** | 2.10% | .813 / .770 / .804 | 81.7% | n/a |
 
 EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
@@ -108,6 +110,10 @@ EXP-007 (MuRIL + the extra public prompts) didn't gain on dev (0.728 vs 0.731). 
 - **Needs `pyarrow` and access to huggingface.co** (Colab has both; locally `pip install pyarrow`). The file is about 7 MB and is cached as `linguasafe.parquet` (git-ignored).
 - As with `EXTRA_TRAIN`, some of these prompts may also be in the blind sets. That's allowed (public data with its own labels), but **treat leaderboard scores of such runs with caution.**
 
+### Key finding (Dec 21): large models break the 0.73 ceiling
+
+XLM-R large (EXP-008) scores **0.758** on dev, +0.027 over every base model, with the best romanized F1 (0.732) and USR 1.4%. It also lifts the ensemble to **0.779** (ENS-2). Next: MuRIL large, then large models with the extra data.
+
 ### What we've learned
 
 1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
@@ -134,9 +140,10 @@ EXP-007 (MuRIL + the extra public prompts) didn't gain on dev (0.728 vs 0.731). 
 | ✅ | upload | ENS-1: 4-model ensemble (002+003+004+005) | first real leaderboard check: 0.7034 | Dec 20 |
 | ✅ | EXP-006 | paper recipe: MuRIL base, `LR=3e-5`, `EPOCHS=10`: 0.728, no gain | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
 | ✅ | EXP-007 | MuRIL base + `EXTRA_TRAIN = True`: 0.728, no gain on dev | | Dec 21 |
-| ⏭ | EXP-008 | XLM-R large (`LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True`), no extra data, PC overnight | | Dec 21 |
+| ✅ | EXP-008 | XLM-R large (`LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True`), no extra data: **0.758, best single** | | Dec 21 |
 | ⏭ | EXP-009 | EXP-007 + `EXTRA_LINGUASAFE = True` (Colab) | | Dec 21 |
-| | EXP-010 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
+| ⏭ | EXP-010 | MuRIL large (`google/muril-large-cased`), same settings as EXP-008, PC | | Dec 22 |
+| | EXP-011 | best large model + extra data (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-009/010 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
 | | freeze | write down members, settings and ensemble t; last dev-test upload | | Jan 5–7 |

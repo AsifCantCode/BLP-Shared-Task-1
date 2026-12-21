@@ -21,7 +21,9 @@ Code for our submission to **BanglaKnight**, Shared Task 1 at the [BLP 2027 work
 | *002 + 003* | *average of 2* | *probabilities averaged, t = 0.55* | *0.7472* | *0.7646* | *2.27%* | *0.792 / 0.728 / 0.775* |
 | EXP-005 | mDeBERTa v3 | Model swap, batch 16×2, float32 on T4 (best epoch 5 of 5), t = 0.90 | 0.7189 | 0.7343 | 2.10% | 0.759 / 0.697 / 0.747 |
 | *002 + 003 + 004* | *average of 3* | *probabilities averaged, t = 0.60* | *0.7588* | *0.7731* | *1.85%* | *0.802 / 0.732 / 0.786* |
-| *002 + 003 + 004 + 005* | *average of 4* | *probabilities averaged, t = 0.48* | ***0.7646*** | *0.7860* | *2.71%* | *0.813 / 0.748 / 0.797* |
+| *002 + 003 + 004 + 005* | *average of 4* | *probabilities averaged, t = 0.48* | *0.7646* | *0.7860* | *2.71%* | *0.813 / 0.748 / 0.797* |
+| **EXP-008** | **XLM-R large** | LR 1e-5, batch 8×4, grad checkpointing (best epoch 4), t = 0.85 | **0.7579** | 0.7689 | 1.43% | 0.797 / 0.732 / 0.779 |
+| *ENS-2: 003 + 004 + 005 + 006 + 008* | *average of 5* | *probabilities averaged, t = 0.46* | ***0.7789*** | *0.7956* | *2.10%* | *0.813 / 0.770 / 0.804* |
 
 All numbers are on dev with a threshold tuned on dev (slightly optimistic; compare runs with each other, not with the leaderboard).
 
