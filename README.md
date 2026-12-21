@@ -62,10 +62,11 @@ Manual steps and troubleshooting: [`docs/SETUP.md`](docs/SETUP.md).
 Everything happens in **`bk_v1.ipynb`**. You only edit **Cell 1**, then choose *Kernel → Restart & Run All*.
 
 ```python
-RUN_ID   = 'EXP-004'                    # unique per run (naming rules: docs/CONTRIBUTING.md)
+RUN_ID   = 'EXP-007'                    # unique per run (naming rules: docs/CONTRIBUTING.md)
 MODEL_ID = 'google/muril-base-cased'    # any Hugging Face encoder
 NOTES    = 'Swap model: MuRIL'          # what changed vs the last run
-# ...EPOCHS, MAX_LEN, LR, BATCH, GRAD_ACC, GRAD_CKPT, SEED, CLASS_WEIGHTS, USR_PENALTY, PHASE, TRAIN_ON
+EXTRA_TRAIN = True                      # add the 3,191 public BanglaShield prompts not in train/dev
+# ...EPOCHS, MAX_LEN, LR, BATCH, GRAD_ACC, GRAD_CKPT, SEED, CLASS_WEIGHTS, USR_PENALTY, WARMUP, PHASE, TRAIN_ON
 ```
 
 | Cell | Does |

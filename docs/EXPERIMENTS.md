@@ -69,6 +69,22 @@ The public BanglaShield corpus (10,245 prompts: 3,490 / 1,569 / 2,693 / 2,493 by
 
 Romanized forms in the corpus were made with `bodhan-ai/indic-translate` (script change only), and code-mixed forms with NLLB-200 + SimAlign word swaps (60% English, 25% Hindi, 15% Urdu). Sources: BanglaShield paper (arXiv 2610.24288), its GitHub README, and the Codabench forum.
 
+### Key finding (Dec 21): the public BanglaShield release holds 3,191 prompts we can add
+
+Comparing the public release (github.com/mraihan-gmu/BanglaShield-Model-Benchmark, commit `c818013`) with the task files, text by text:
+
+| Public release split | in our train | in our dev | **not in train or dev** |
+|---|---|---|---|
+| train (7,172) + val (1,024) | 6,037 | 0 | **2,159** |
+| test (2,049) | 0 | 1,017 | **1,032** |
+
+- **Our dev set is not the paper's test set.** Only 1,017 of its 2,049 prompts are in it; the rest were swapped for unreleased prompts with the same label counts. So the paper's 87.8 macro-F1 is not comparable, as the organisers said, and the "recipe gap" behind EXP-006 was a false lead.
+- **3,191 public prompts are in neither train nor dev.** Their labels are balanced (831 / 766 / 794 / 800), and they come from all six sources. The organisers allow training on them "without removing anything". `EXTRA_TRAIN = True` in Cell 1 downloads them, drops anything already in train or dev (so dev stays a fair check) and adds them to training.
+- **Only the Bangla and code-mixed forms are usable** (6,382 rows). The release's `transliterated` (romanized) file actually holds Bangla script.
+- **⚠ About 980 of these prompts are also in the blind dev-test set.** That's allowed (public data, nothing removed), but it means **dev-test leaderboard scores of runs with `EXTRA_TRAIN = True` will be inflated** and are not a guide to test performance. Use dev for decisions, and report this overlap in the paper. We found it by comparing texts; the training code never reads the blind files.
+- Text in all task files is already NFC-normalized, so the paper's NFC step changes nothing for us.
+- Other recipe details from the paper, available as Cell 1 options: class-weighted loss (`CLASS_WEIGHTS = True`) and 10% warm-up (`WARMUP = 0.10`).
+
 ### What we've learned
 
 1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
@@ -94,8 +110,9 @@ Romanized forms in the corpus were made with `bodhan-ai/indic-translate` (script
 | ✅ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, about 2× longer) | strong multilingual encoder | Dec 26 |
 | ✅ | upload | ENS-1: 4-model ensemble (002+003+004+005) | first real leaderboard check: 0.7034 | Dec 20 |
 | ✅ | EXP-006 | paper recipe: MuRIL base, `LR=3e-5`, `EPOCHS=10`: 0.728, no gain | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
-| | EXP-007 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
-| | EXP-008/009 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
+| ⏭ | EXP-007 | **MuRIL base (EXP-004 settings) + `EXTRA_TRAIN = True`**: one change, about +40% more prompts | | Dec 21 |
+| | EXP-008 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
+| | EXP-009/010 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
 | | freeze | write down members, settings and ensemble t; last dev-test upload | | Jan 5–7 |
 
