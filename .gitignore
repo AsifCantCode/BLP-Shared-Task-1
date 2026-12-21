@@ -41,3 +41,8 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Headless run outputs
+bk_v1_last_run.ipynb
+run_log.txt
+bk_v1_backup_*.ipynb
