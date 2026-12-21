@@ -5,6 +5,7 @@ sentencepiece              # XLM-R, MuRIL, mDeBERTa tokenizers
 protobuf                   # mDeBERTa tokenizer
 scikit-learn
 pandas
+pyarrow                    # reads LinguaSafe (parquet)
 numpy
 matplotlib
 tqdm
