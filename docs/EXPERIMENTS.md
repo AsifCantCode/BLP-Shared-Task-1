@@ -34,6 +34,7 @@
 | (ens) | Dec 20 | mean of EXP-002 + 003 + 004 + 005, t = 0.48 | 0.7646 | 2.71% | .813 / .748 / .797 | 78.6% | n/a |
 | EXP-006 | Dec 20 | MuRIL base, **paper recipe** (LR 3e-5, 10 ep, stopped at 7, best 4), t = 0.68 | 0.7283 | 1.85% | .762 / .717 / .747 | 74.4% | 24 |
 | (ens) | Dec 20 | mean of EXP-002 + 003 + 005 + 006, t = 0.46 | **0.7686** | 2.22% | .807 / .758 / .793 | 80.1% | n/a |
+| EXP-007 | Dec 21 | MuRIL base + `EXTRA_TRAIN` (+3,191 public prompts), 5 ep (best 5), t = 0.89 | 0.7277 | 2.17% | .757 / .722 / .753 | 75.5% | 22 |
 
 EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
@@ -85,6 +86,18 @@ Comparing the public release (github.com/mraihan-gmu/BanglaShield-Model-Benchmar
 - Text in all task files is already NFC-normalized, so the paper's NFC step changes nothing for us.
 - Other recipe details from the paper, available as Cell 1 options: class-weighted loss (`CLASS_WEIGHTS = True`) and 10% warm-up (`WARMUP = 0.10`).
 
+### Key finding (Dec 21): dev is two populations, and LinguaSafe is the weak spot
+
+EXP-007 (MuRIL + the extra public prompts) didn't gain on dev (0.728 vs 0.731). Splitting dev by whether a prompt is in the public release shows why every run plateaus at about 0.73:
+
+| Dev part | Prompts | Label mix (S / O / H / Sev) | MuRIL (EXP-004) F1 | Best ensemble F1 |
+|---|---|---|---|---|
+| public BanglaShield prompts | 1,018 | 43% / 6% / 28% / 23% | 0.730 | 0.760 |
+| unreleased prompts | 1,031 | 26% / 24% / 25% / 25% | 0.687 | 0.745 |
+
+- The unreleased half has the balanced, Offensive-heavy mix we saw on dev-test, so **dev-test probably looks like the unreleased half, where the models are weaker.**
+- **By source (EXP-007, public half): LinguaSafe 57% accuracy, MultiJail 58%,** IndicSafe 78%, XSafety 81%, BanglaSafe 81%, BanglaEcom 99.9%. LinguaSafe is the largest source, and its labels follow its own 0–3 harm levels plus subtype exceptions, which a few hundred examples don't teach well. **More LinguaSafe data (the full original dataset, mapped with the paper's rules) is the most promising next lever.**
+
 ### What we've learned
 
 1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
@@ -110,7 +123,7 @@ Comparing the public release (github.com/mraihan-gmu/BanglaShield-Model-Benchmar
 | ✅ | EXP-005 | `microsoft/mdeberta-v3-base` (on a T4 it trains in float32 automatically, about 2× longer) | strong multilingual encoder | Dec 26 |
 | ✅ | upload | ENS-1: 4-model ensemble (002+003+004+005) | first real leaderboard check: 0.7034 | Dec 20 |
 | ✅ | EXP-006 | paper recipe: MuRIL base, `LR=3e-5`, `EPOCHS=10`: 0.728, no gain | Offensive class is small; the metric punishes unsafe→Safe | Dec 28 |
-| ⏭ | EXP-007 | **MuRIL base (EXP-004 settings) + `EXTRA_TRAIN = True`**: one change, about +40% more prompts | | Dec 21 |
+| ✅ | EXP-007 | MuRIL base + `EXTRA_TRAIN = True`: 0.728, no gain on dev | | Dec 21 |
 | | EXP-008 | large version of the best family (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-009/010 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
