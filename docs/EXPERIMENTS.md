@@ -120,6 +120,14 @@ EXP-007 (MuRIL + the extra public prompts) didn't gain on dev (0.728 vs 0.731). 
 
 XLM-R large (EXP-008) scores **0.758** on dev, +0.027 over every base model, with the best romanized F1 (0.732) and USR 1.4%. It also lifts the ensemble to **0.779** (ENS-2). Next: MuRIL large, then large models with the extra data.
 
+### New options (Dec 23): consistency loss, saved weights, predict-only
+
+- **`CONSISTENCY = 1.0`**: cross-form consistency regularization, after xTune (Zheng et al., ACL 2021, "Consistency Regularization for Cross-Lingual Fine-Tuning"). Batches hold whole prompts (all their forms), and each row's prediction is pulled towards the mean prediction of its prompt's forms with a KL term. **The pairing is used only during training; prediction still labels every row from its own text**, as the test rules require. Use `BATCH = 9` (3 prompts × 3 forms).
+- **`SAVE_MODEL = True`**: saves the best epoch's weights to `runs/<RUN_ID>/model` (~2 GB for a large model; git-ignored).
+- **`LOAD_FROM = 'runs/<RUN_ID>/model'`**: skips training and predicts with saved weights. **On Jan 8 this predicts `test.csv` in minutes, with no retraining** (new `RUN_ID`, `PHASE = 'test'`). Tested: a load-only run reproduces the original predictions exactly.
+
+**Ensemble policy from here:** keep the final ensemble small (2–3 strong models with saved weights), because every member must predict `test.csv` in the test phase.
+
 ### What we've learned
 
 1. **Our setup matches the official one.** EXP-001 gave 0.6905 against the organisers' 0.6937, which is within run-to-run noise.
@@ -150,7 +158,7 @@ XLM-R large (EXP-008) scores **0.758** on dev, +0.027 over every base model, wit
 | ⏭ | EXP-009 | EXP-007 + `EXTRA_LINGUASAFE = True` (Colab) | | Dec 21 |
 | ✅ | EXP-010 | MuRIL large (`google/muril-large-cased`), same settings as EXP-008: **0.768, best single; romanized 0.761** | | Dec 23 |
 | ⏭ | EXP-011 | XLM-R large + `EXTRA_TRAIN` + `EXTRA_LINGUASAFE` (Colab) | | Dec 23 |
-| ⏭ | EXP-012 | MuRIL large, `SEED = 7` (PC) | | Dec 23 |
+| ⏭ | EXP-012 | **MuRIL large + `CONSISTENCY = 1.0`, `BATCH = 9`, `SAVE_MODEL = True`** (PC) | | Dec 23 |
 | | EXP-011 | best large model + extra data (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-009/010 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
