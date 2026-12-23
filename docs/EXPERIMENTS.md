@@ -36,9 +36,11 @@
 | (ens) | Dec 20 | mean of EXP-002 + 003 + 005 + 006, t = 0.46 | **0.7686** | 2.22% | .807 / .758 / .793 | 80.1% | n/a |
 | EXP-007 | Dec 21 | MuRIL base + `EXTRA_TRAIN` (+3,191 public prompts), 5 ep (best 5), t = 0.89 | 0.7277 | 2.17% | .757 / .722 / .753 | 75.5% | 22 |
 | **EXP-008** | Dec 21 | **XLM-R large**, LR 1e-5, batch 8×4, grad ckpt, 5 ep (best 4), t = 0.85 | **0.7579** | 1.43% | .797 / .732 / .779 | 77.1% | 60 |
-| (ens) ENS-2 | Dec 21 | mean of EXP-003 + 004 + 005 + 006 + 008, t = 0.46 (no extra-data runs) | **0.7789** | 2.10% | .813 / .770 / .804 | 81.7% | n/a |
+| (ens) ENS-2 | Dec 21 | mean of EXP-003 + 004 + 005 + 006 + 008, t = 0.46 (no extra-data runs) | 0.7789 | 2.10% | .813 / .770 / .804 | 81.7% | n/a |
+| **EXP-010** | Dec 23 | **MuRIL large**, LR 1e-5, batch 8×4, grad ckpt, 5 ep (best 4), t = 0.97 | **0.7680** | 1.48% | .791 / **.761** / .787 | 81.7% | 126* |
+| (ens) **ENS-3** | Dec 23 | mean of EXP-003 + 004 + 005 + 008 + 010, t = 0.57 (no extra-data runs) | **0.7910** | 1.46% | .821 / .775 / .812 | 83.8% | n/a |
 
-EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
+\* GPU shared with a game; about 18 min/epoch when free. EXP-001 to 003 on an RTX 3060 (transformers 4.57.6), EXP-004 on a Colab T4 (transformers 5.24.1; later Colab runs use 4.x like the PC), all with seed 42. Raw numbers: [`results/log.csv`](../results/log.csv).
 
 ### Leaderboard (dev-test)
 
@@ -142,7 +144,9 @@ XLM-R large (EXP-008) scores **0.758** on dev, +0.027 over every base model, wit
 | ✅ | EXP-007 | MuRIL base + `EXTRA_TRAIN = True`: 0.728, no gain on dev | | Dec 21 |
 | ✅ | EXP-008 | XLM-R large (`LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True`), no extra data: **0.758, best single** | | Dec 21 |
 | ⏭ | EXP-009 | EXP-007 + `EXTRA_LINGUASAFE = True` (Colab) | | Dec 21 |
-| ⏭ | EXP-010 | MuRIL large (`google/muril-large-cased`), same settings as EXP-008, PC | | Dec 22 |
+| ✅ | EXP-010 | MuRIL large (`google/muril-large-cased`), same settings as EXP-008: **0.768, best single; romanized 0.761** | | Dec 23 |
+| ⏭ | EXP-011 | XLM-R large + `EXTRA_TRAIN` + `EXTRA_LINGUASAFE` (Colab) | | Dec 23 |
+| ⏭ | EXP-012 | MuRIL large, `SEED = 7` (PC) | | Dec 23 |
 | | EXP-011 | best large model + extra data (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-009/010 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
