@@ -29,7 +29,7 @@ Code for our submission to **BanglaKnight**, Shared Task 1 at the [BLP 2027 work
 
 All numbers are on dev with a threshold tuned on dev (slightly optimistic; compare runs with each other, not with the leaderboard).
 
-**First leaderboard result (dev-test, Dec 20):** the 4-model ensemble (ENS-1) scored **0.7034** (Avg F1 0.7293, USR 3.56%), **#119 of 162**. Dev overestimates dev-test by about 0.06, almost all of it in F1. The full log is [`results/log.csv`](results/log.csv), and the findings and the plan are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+**Leaderboard (dev-test):** ENS-1 scored 0.7034 (#119, Dec 20). **ENS-3**, with MuRIL large and XLM-R large, scored **0.7267** (Avg F1 0.7434, USR 2.26%), **#111** (Dec 23). Dev overestimates dev-test by about 0.06, almost all of it in F1, but dev gains carry over (+0.026 on dev, +0.023 on dev-test). The full log is [`results/log.csv`](results/log.csv), and the findings and the plan are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 For reference, the dev-test leaderboard on Dec 19, 2026 had a median of about 0.80, 10th place at 0.876 and 1st place at 0.926.
 

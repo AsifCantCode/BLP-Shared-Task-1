@@ -47,8 +47,12 @@
 | Date | Submission | Dev DS | **Dev-test DS** | Avg F1 | USR | Rank |
 |---|---|---|---|---|---|---|
 | Dec 20 | ENS-1 = mean of EXP-002 + 003 + 004 + 005, t = 0.48 | 0.7646 | **0.7034** | 0.7293 | 3.56% | 119 / 162 |
+| Dec 22 | ENS-2 = mean of EXP-003 + 004 + 005 + 006 + 008, t = 0.46 | 0.7789 | not recorded | | | 113 |
+| Dec 23 | **ENS-3** = mean of EXP-003 + 004 + 005 + 008 + 010, t = 0.57 | 0.7910 | **0.7267** | 0.7434 | 2.26% | **111** |
 
 For comparison on Dec 20: median team 0.80 (F1 0.83, USR 2.3%), 10th place 0.876, 1st place 0.943 (F1 0.952, USR 0.98%).
+
+**Dev gains transfer to the leaderboard.** ENS-1 → ENS-3 gained +0.026 on dev and +0.023 on dev-test, so dev stays a reliable guide for *comparing* systems, even though its absolute scores run about 0.06 high.
 
 **What the gap means:**
 - **Dev overestimates dev-test by about 0.06, and almost all of that is F1** (0.786 → 0.729). USR rose only 0.9 points, so the Safe threshold isn't the main problem.
