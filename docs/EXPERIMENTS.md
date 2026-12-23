@@ -158,7 +158,8 @@ XLM-R large (EXP-008) scores **0.758** on dev, +0.027 over every base model, wit
 | ⏭ | EXP-009 | EXP-007 + `EXTRA_LINGUASAFE = True` (Colab) | | Dec 21 |
 | ✅ | EXP-010 | MuRIL large (`google/muril-large-cased`), same settings as EXP-008: **0.768, best single; romanized 0.761** | | Dec 23 |
 | ⏭ | EXP-011 | XLM-R large + `EXTRA_TRAIN` + `EXTRA_LINGUASAFE` (Colab) | | Dec 23 |
-| ⏭ | EXP-012 | **MuRIL large + `CONSISTENCY = 1.0`, `BATCH = 9`, `SAVE_MODEL = True`** (PC) | | Dec 23 |
+| ✅ | EXP-012 | **MuRIL large + `CONSISTENCY = 1.0`, `BATCH = 9`, `SAVE_MODEL = True`** (PC) | **0.7754** (new best single; romanized 0.782, forms agree 84%) | Dec 24 |
+| ✅ | ENS-4 | EXP-008 + 010 + 012 (large models only), t=0.68 | 0.7925 dev | Dec 24 |
 | | EXP-011 | best large model + extra data (`xlm-roberta-large`, `LR=1e-5`, `BATCH=8`, `GRAD_ACC=4`, `GRAD_CKPT=True` if needed), run overnight | bigger models usually add a few points | Dec 29–30 |
 | | EXP-009/010 | best config with `SEED=7`, `SEED=123` | variance estimate + ensemble members | Dec 31–Jan 2 |
 | | ENS-1 | Cell 8 with the best mix by `compare_runs.py` | steady gain, lower variance | Jan 3–4 |
